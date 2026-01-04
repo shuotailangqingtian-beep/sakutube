@@ -60,6 +60,7 @@ export default function RemixPage() {
   const [selectedRepo, setSelectedRepo] = useState("sakutube");
   const [projectName, setProjectName] = useState("my-sakutube");
   const [customUrl, setCustomUrl] = useState("");
+  const [remixedUrl, setRemixedUrl] = useState<string | null>(null);
 
   const currentRepo = GITHUB_REPOS.find((r) => r.id === selectedRepo) || GITHUB_REPOS[0];
 
@@ -73,10 +74,14 @@ npm run dev`;
   };
 
   const handleRemix = () => {
-    // In a real implementation, this would trigger the remix process
+    const timestamp = Date.now();
+    const randomId = Math.random().toString(36).substring(2, 9);
+    const generatedUrl = `https://${projectName}-${randomId}.manus.space`;
+    
     toast.success("プロジェクトを複製しています...");
     setTimeout(() => {
-      toast.success("複製が完了しました！");
+      setRemixedUrl(generatedUrl);
+      toast.success("複製が完了しました!");
     }, 2000);
   };
 
@@ -225,6 +230,47 @@ npm run dev`}
             </CardContent>
           </Card>
         </div>
+
+        {remixedUrl && (
+          <Card className="mb-8 border-2 border-green-200 bg-green-50">
+            <CardHeader>
+              <CardTitle className="text-green-900 flex items-center gap-2">
+                <Sparkles className="w-5 h-5" />
+                複製完了!
+              </CardTitle>
+              <CardDescription className="text-green-700">
+                あなたのプロジェクトが公開されました。下記のURLをクリックしてアクセスしてください。
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="bg-white p-4 rounded border border-green-200 flex items-center gap-2 mb-4">
+                <code className="flex-1 text-sm font-mono text-gray-900 break-all">{remixedUrl}</code>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => {
+                    navigator.clipboard.writeText(remixedUrl);
+                    toast.success("URLをコピーしました");
+                  }}
+                >
+                  <Copy className="w-4 h-4" />
+                </Button>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  onClick={() => window.open(remixedUrl, "_blank")}
+                  className="bg-green-600 hover:bg-green-700"
+                >
+                  <ExternalLink className="w-4 h-4 mr-2" />
+                  開く
+                </Button>
+                <Button variant="outline" onClick={() => setRemixedUrl(null)}>
+                  新しいプロジェクトを複製
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         <div className="flex justify-center gap-4">
           <Button

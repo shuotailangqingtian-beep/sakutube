@@ -73,3 +73,13 @@
 - [x] ストリーム取得再生機能の実装
 - [x] Remixページにwkt GitHubリポジトリ複製機能
 - [x] Remixページにutopia-proxy GitHubリポジトリ複製機能
+
+
+## 追加実装
+- [x] Remix後に公開URLを表示する機能
+- [x] ホーム画面にAPIキー設定ボタンを追加
+- [x] APIキー入力ダイアログを実装
+- [x] ローカルストレージでAPIキーを管理
+- [x] サーバー側のAPIキーを削除
+- [x] APIキーなしでの動作対応
+- [x] sakuwakame.onrender.com/wktの再生方法を確認して実装

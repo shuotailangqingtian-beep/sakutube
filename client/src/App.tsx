@@ -5,6 +5,7 @@ import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { PasswordAuthProvider, usePasswordAuth } from "./contexts/PasswordAuthContext";
+import { ApiKeyProvider } from "./contexts/ApiKeyContext";
 import Login from "./pages/Login";
 import HomePage from "./pages/HomePage";
 import WatchPage from "./pages/WatchPage";
@@ -67,17 +68,19 @@ function Router() {
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        switchable
-      >
-        <PasswordAuthProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Router />
-          </TooltipProvider>
-        </PasswordAuthProvider>
-      </ThemeProvider>
+      <PasswordAuthProvider>
+        <ApiKeyProvider>
+          <ThemeProvider
+            defaultTheme="light"
+            // switchable
+          >
+            <TooltipProvider>
+              <Toaster />
+              <Router />
+            </TooltipProvider>
+          </ThemeProvider>
+        </ApiKeyProvider>
+      </PasswordAuthProvider>
     </ErrorBoundary>
   );
 }

@@ -4,7 +4,9 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { usePasswordAuth } from "@/contexts/PasswordAuthContext";
 import { trpc } from "@/lib/trpc";
-import { BookOpen, Clock, Gamepad2, Heart, History, LogOut, Menu, Search, Sparkles, Video, PlaySquare, Code } from "lucide-react";
+import { BookOpen, Clock, Gamepad2, Heart, History, LogOut, Menu, Search, Sparkles, Video, PlaySquare, Code, Key } from "lucide-react";
+import { ApiKeyDialog } from "@/components/ApiKeyDialog";
+import { useApiKey } from "@/contexts/ApiKeyContext";
 import { useState } from "react";
 import { useLocation } from "wouter";
 
@@ -13,6 +15,8 @@ export default function HomePage() {
   const [, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<"study" | "game">("study");
+  const [apiKeyDialogOpen, setApiKeyDialogOpen] = useState(false);
+  const { hasApiKey } = useApiKey();
 
   // Fetch recommended videos for active category
   const { data: recommendedVideos, isLoading: loadingRecommended } = trpc.youtube.getRecommended.useQuery({
@@ -73,6 +77,14 @@ export default function HomePage() {
           </div>
 
           <div className="flex items-center gap-2">
+            <Button 
+              variant={hasApiKey ? "default" : "outline"} 
+              size="icon" 
+              onClick={() => setApiKeyDialogOpen(true)} 
+              title="APIキー設定"
+            >
+              <Key className="w-5 h-5" />
+            </Button>
             <Button variant="ghost" size="icon" onClick={() => setLocation("/shorts")} title="Shorts">
               <PlaySquare className="w-5 h-5" />
             </Button>
@@ -157,6 +169,8 @@ export default function HomePage() {
           )}
         </div>
       </main>
+
+      <ApiKeyDialog open={apiKeyDialogOpen} onOpenChange={setApiKeyDialogOpen} />
     </div>
   );
 }
