@@ -1,0 +1,180 @@
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Code, Copy, ExternalLink, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { useLocation } from "wouter";
+import { toast } from "sonner";
+
+export default function RemixPage() {
+  const [, setLocation] = useLocation();
+  const [projectName, setProjectName] = useState("my-sakutube");
+  const [customUrl, setCustomUrl] = useState("");
+
+  const handleCopyCode = () => {
+    const code = `git clone https://github.com/sakutube/sakutube.git ${projectName}
+cd ${projectName}
+npm install
+npm run dev`;
+    navigator.clipboard.writeText(code);
+    toast.success("コードをコピーしました");
+  };
+
+  const handleRemix = () => {
+    // In a real implementation, this would trigger the remix process
+    toast.success("プロジェクトを複製しています...");
+    setTimeout(() => {
+      toast.success("複製が完了しました！");
+    }, 2000);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50">
+      <header className="bg-white/80 backdrop-blur-sm border-b sticky top-0 z-50">
+        <div className="container mx-auto px-4 h-16 flex items-center">
+          <Button variant="ghost" onClick={() => setLocation("/home")}>
+            ← ホームに戻る
+          </Button>
+          <h1 className="text-xl font-bold ml-4">Remix - プロジェクトを複製</h1>
+        </div>
+      </header>
+
+      <main className="container mx-auto px-4 py-12 max-w-4xl">
+        <div className="text-center mb-12">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-pink-600 mb-4">
+            <Sparkles className="w-8 h-8 text-white" />
+          </div>
+          <h2 className="text-3xl font-bold mb-2">SakuTubeをRemixしよう</h2>
+          <p className="text-gray-600">
+            ワンクリックでこのプロジェクトを複製して、あなた独自の動画プラットフォームを作成できます
+          </p>
+        </div>
+
+        <div className="grid gap-6 mb-8">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Code className="w-5 h-5" />
+                プロジェクト設定
+              </CardTitle>
+              <CardDescription>
+                新しいプロジェクトの名前とURLを設定してください
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="projectName">プロジェクト名</Label>
+                <Input
+                  id="projectName"
+                  value={projectName}
+                  onChange={(e) => setProjectName(e.target.value)}
+                  placeholder="my-sakutube"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="customUrl">カスタムURL（オプション）</Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="customUrl"
+                    value={customUrl}
+                    onChange={(e) => setCustomUrl(e.target.value)}
+                    placeholder="my-custom-domain.com"
+                  />
+                  <Button variant="outline" size="icon">
+                    <ExternalLink className="w-4 h-4" />
+                  </Button>
+                </div>
+                <p className="text-xs text-gray-500">
+                  カスタムドメインを設定しない場合、自動的にURLが生成されます
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>クイックスタート</CardTitle>
+              <CardDescription>
+                以下のコマンドをコピーして、ローカル環境で実行してください
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="bg-gray-900 text-gray-100 p-4 rounded-lg font-mono text-sm relative">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute top-2 right-2 text-gray-400 hover:text-white"
+                  onClick={handleCopyCode}
+                >
+                  <Copy className="w-4 h-4" />
+                </Button>
+                <pre className="overflow-x-auto">
+{`git clone https://github.com/sakutube/sakutube.git ${projectName}
+cd ${projectName}
+npm install
+npm run dev`}
+                </pre>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-2 border-purple-200 bg-gradient-to-br from-purple-50 to-pink-50">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-purple-600" />
+                含まれる機能
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {[
+                  "YouTube Data API統合",
+                  "パスワード認証システム",
+                  "動画検索機能",
+                  "AIおすすめ機能",
+                  "視聴履歴トラッキング",
+                  "お気に入り機能",
+                  "Shorts対応",
+                  "複数の再生モード",
+                  "画質選択機能",
+                  "ダークモード対応",
+                  "レスポンシブデザイン",
+                  "データベース統合",
+                ].map((feature, i) => (
+                  <li key={i} className="flex items-center gap-2 text-sm">
+                    <div className="w-1.5 h-1.5 rounded-full bg-purple-600" />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="flex justify-center gap-4">
+          <Button
+            size="lg"
+            className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
+            onClick={handleRemix}
+          >
+            <Sparkles className="w-5 h-5 mr-2" />
+            Remixを開始
+          </Button>
+          <Button size="lg" variant="outline" onClick={() => setLocation("/home")}>
+            キャンセル
+          </Button>
+        </div>
+
+        <div className="mt-12 p-6 bg-blue-50 rounded-lg">
+          <h3 className="font-semibold mb-2">💡 ヒント</h3>
+          <ul className="text-sm text-gray-700 space-y-1">
+            <li>• YouTube Data APIキーを取得して設定してください</li>
+            <li>• データベース接続情報を環境変数に設定してください</li>
+            <li>• カスタマイズ方法はREADME.mdを参照してください</li>
+          </ul>
+        </div>
+      </main>
+    </div>
+  );
+}

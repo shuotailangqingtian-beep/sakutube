@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { categoryPreferences, favorites, InsertCategoryPreference, InsertFavorite, InsertUser, InsertUserSetting, InsertWatchHistory, userSettings, users, watchHistory } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,85 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// Watch History helpers
+export async function addWatchHistory(history: InsertWatchHistory) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(watchHistory).values(history);
+}
+
+export async function getWatchHistoryByUser(userId: number, limit = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  const result = await db.select().from(watchHistory).where(eq(watchHistory.userId, userId)).orderBy(desc(watchHistory.watchedAt)).limit(limit);
+  return result;
+}
+
+// Category Preferences helpers
+export async function getCategoryPreferences(userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(categoryPreferences).where(eq(categoryPreferences.userId, userId)).limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function upsertCategoryPreferences(userId: number, studyTime: number, gameTime: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(categoryPreferences).values({
+    userId,
+    studyWatchTime: studyTime,
+    gameWatchTime: gameTime,
+  }).onDuplicateKeyUpdate({
+    set: {
+      studyWatchTime: studyTime,
+      gameWatchTime: gameTime,
+    },
+  });
+}
+
+// Favorites helpers
+export async function addFavorite(favorite: InsertFavorite) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(favorites).values(favorite);
+}
+
+export async function removeFavorite(userId: number, videoId: string) {
+  const db = await getDb();
+  if (!db) return;
+  await db.delete(favorites).where(and(eq(favorites.userId, userId), eq(favorites.videoId, videoId)));
+}
+
+export async function getFavoritesByUser(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const result = await db.select().from(favorites).where(eq(favorites.userId, userId)).orderBy(desc(favorites.createdAt));
+  return result;
+}
+
+export async function isFavorite(userId: number, videoId: string) {
+  const db = await getDb();
+  if (!db) return false;
+  const result = await db.select().from(favorites).where(and(eq(favorites.userId, userId), eq(favorites.videoId, videoId))).limit(1);
+  return result.length > 0;
+}
+
+// User Settings helpers
+export async function getUserSettings(userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(userSettings).where(eq(userSettings.userId, userId)).limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function upsertUserSettings(userId: number, settings: Partial<InsertUserSetting>) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(userSettings).values({
+    userId,
+    ...settings,
+  }).onDuplicateKeyUpdate({
+    set: settings,
+  });
+}
