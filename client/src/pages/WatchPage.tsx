@@ -8,7 +8,7 @@ import { Heart, Share2, ThumbsUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocation, useRoute } from "wouter";
 
-type PlayMode = "embed" | "stream" | "noCookie";
+type PlayMode = "embed" | "stream" | "noCookie" | "proxy";
 type Quality = "8k" | "4k" | "1080p" | "720p" | "360p";
 
 export default function WatchPage() {
@@ -75,6 +75,12 @@ export default function WatchPage() {
     }
   };
 
+  // Fetch proxy stream URL
+  const { data: proxyStreamData } = trpc.proxy.getStreamUrl.useQuery(
+    { videoId, quality },
+    { enabled: playMode === "proxy" }
+  );
+
   const getEmbedUrl = () => {
     switch (playMode) {
       case "embed":
@@ -84,6 +90,9 @@ export default function WatchPage() {
       case "stream":
         // In a real implementation, this would connect to a streaming server
         return `https://www.youtube.com/embed/${videoId}?quality=${quality}`;
+      case "proxy":
+        // Use proxy stream URL if available
+        return proxyStreamData?.streamUrl || `https://www.youtube.com/embed/${videoId}`;
       default:
         return `https://www.youtube.com/embed/${videoId}`;
     }
@@ -133,10 +142,11 @@ export default function WatchPage() {
               <div className="flex-1">
                 <label className="text-sm font-medium mb-2 block">再生方法</label>
                 <Tabs value={playMode} onValueChange={(v) => setPlayMode(v as PlayMode)}>
-                  <TabsList className="grid w-full grid-cols-3">
+                  <TabsList className="grid w-full grid-cols-4">
                     <TabsTrigger value="embed">埋め込み</TabsTrigger>
                     <TabsTrigger value="stream">ストリーム</TabsTrigger>
                     <TabsTrigger value="noCookie">noCookie</TabsTrigger>
+                    <TabsTrigger value="proxy">プロキシ</TabsTrigger>
                   </TabsList>
                 </Tabs>
               </div>

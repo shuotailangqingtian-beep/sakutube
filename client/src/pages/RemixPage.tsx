@@ -2,18 +2,69 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Code, Copy, ExternalLink, Sparkles } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Code, Copy, ExternalLink, Sparkles, Github } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 
+const GITHUB_REPOS = [
+  {
+    id: "sakutube",
+    name: "SakuTube",
+    url: "https://github.com/sakutube/sakutube.git",
+    description: "YouTube風学習動画プラットフォーム",
+    features: [
+      "YouTube Data API統合",
+      "パスワード認証システム",
+      "動画検索機能",
+      "AIおすすめ機能",
+      "視聴履歴トラッキング",
+      "お気に入り機能",
+      "Shorts対応",
+      "複数の再生モード",
+      "画質選択機能",
+      "ダークモード対応",
+      "レスポンシブデザイン",
+      "データベース統合",
+    ],
+  },
+  {
+    id: "wkt",
+    name: "WKT",
+    url: "https://github.com/shuotailangqingtian-beep/wkt.git",
+    description: "統合学習支援ポータル",
+    features: [
+      "認証システム",
+      "学習コンテンツ管理",
+      "ユーザー管理",
+      "ダッシュボード",
+    ],
+  },
+  {
+    id: "utopia-proxy",
+    name: "Utopia Proxy",
+    url: "https://github.com/shuotailangqingtian-beep/utopia-proxy.git",
+    description: "プロキシサーバー実装",
+    features: [
+      "HTTPプロキシ",
+      "リクエストフォワーディング",
+      "キャッシング機能",
+      "アクセス制御",
+    ],
+  },
+];
+
 export default function RemixPage() {
   const [, setLocation] = useLocation();
+  const [selectedRepo, setSelectedRepo] = useState("sakutube");
   const [projectName, setProjectName] = useState("my-sakutube");
   const [customUrl, setCustomUrl] = useState("");
 
+  const currentRepo = GITHUB_REPOS.find((r) => r.id === selectedRepo) || GITHUB_REPOS[0];
+
   const handleCopyCode = () => {
-    const code = `git clone https://github.com/sakutube/sakutube.git ${projectName}
+    const code = `git clone ${currentRepo.url} ${projectName}
 cd ${projectName}
 npm install
 npm run dev`;
@@ -50,6 +101,42 @@ npm run dev`;
             ワンクリックでこのプロジェクトを複製して、あなた独自の動画プラットフォームを作成できます
           </p>
         </div>
+
+        <Tabs value={selectedRepo} onValueChange={setSelectedRepo} className="mb-8">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="sakutube" className="flex items-center gap-2">
+              <Github className="w-4 h-4" />
+              SakuTube
+            </TabsTrigger>
+            <TabsTrigger value="wkt" className="flex items-center gap-2">
+              <Github className="w-4 h-4" />
+              WKT
+            </TabsTrigger>
+            <TabsTrigger value="utopia-proxy" className="flex items-center gap-2">
+              <Github className="w-4 h-4" />
+              Utopia Proxy
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value={selectedRepo} className="mt-6">
+            <div className="mb-6 p-4 bg-blue-50 rounded-lg">
+              <h3 className="font-semibold mb-2 flex items-center gap-2">
+                <Github className="w-5 h-5" />
+                {currentRepo.name}
+              </h3>
+              <p className="text-sm text-gray-700 mb-2">{currentRepo.description}</p>
+              <a
+                href={currentRepo.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-blue-600 hover:underline flex items-center gap-1"
+              >
+                GitHubで見る
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+          </TabsContent>
+        </Tabs>
 
         <div className="grid gap-6 mb-8">
           <Card>
@@ -110,7 +197,7 @@ npm run dev`;
                   <Copy className="w-4 h-4" />
                 </Button>
                 <pre className="overflow-x-auto">
-{`git clone https://github.com/sakutube/sakutube.git ${projectName}
+{`git clone ${currentRepo.url} ${projectName}
 cd ${projectName}
 npm install
 npm run dev`}
@@ -128,20 +215,7 @@ npm run dev`}
             </CardHeader>
             <CardContent>
               <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {[
-                  "YouTube Data API統合",
-                  "パスワード認証システム",
-                  "動画検索機能",
-                  "AIおすすめ機能",
-                  "視聴履歴トラッキング",
-                  "お気に入り機能",
-                  "Shorts対応",
-                  "複数の再生モード",
-                  "画質選択機能",
-                  "ダークモード対応",
-                  "レスポンシブデザイン",
-                  "データベース統合",
-                ].map((feature, i) => (
+                {currentRepo.features.map((feature, i) => (
                   <li key={i} className="flex items-center gap-2 text-sm">
                     <div className="w-1.5 h-1.5 rounded-full bg-purple-600" />
                     {feature}

@@ -66,3 +66,10 @@
 - [x] カテゴリ嗜好テーブル（categoryPreferences）の作成
 - [x] お気に入り動画テーブル（favorites）の作成
 - [x] ユーザー設定テーブル（userSettings）の作成
+
+
+## 新機能追加
+- [x] プロキシ経由での動画取得機能（coproxy.io使用）
+- [x] ストリーム取得再生機能の実装
+- [x] Remixページにwkt GitHubリポジトリ複製機能
+- [x] Remixページにutopia-proxy GitHubリポジトリ複製機能

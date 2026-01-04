@@ -3,6 +3,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
+import { fetchVideoStreamThroughProxy, generateProxyStreamUrl, fetchVideoInfoAlternative } from "./proxy";
 import { addFavorite, addWatchHistory, getCategoryPreferences, getFavoritesByUser, getUserSettings, getWatchHistoryByUser, isFavorite, removeFavorite, upsertCategoryPreferences, upsertUserSettings } from "./db";
 import { getRecommendedVideos, getYouTubeVideoById, searchYouTubeVideos } from "./youtube";
 
@@ -143,6 +144,24 @@ export const appRouter = router({
       .mutation(async ({ ctx, input }) => {
         await upsertUserSettings(ctx.user.id, input);
         return { success: true };
+      }),
+  }),
+
+  // Proxy-based video streaming
+  proxy: router({
+    getStreamUrl: protectedProcedure
+      .input(z.object({ videoId: z.string(), quality: z.string().optional() }))
+      .query(async ({ input }) => {
+        const { videoId, quality = "720p" } = input;
+        return {
+          streamUrl: generateProxyStreamUrl(videoId, quality),
+        };
+      }),
+    getVideoInfo: protectedProcedure
+      .input(z.object({ videoId: z.string() }))
+      .query(async ({ input }) => {
+        const info = await fetchVideoInfoAlternative(input.videoId);
+        return info;
       }),
   }),
 
