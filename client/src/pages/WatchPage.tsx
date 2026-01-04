@@ -4,12 +4,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { Heart, Share2, ThumbsUp } from "lucide-react";
+import { Heart, Share2, ThumbsUp, Download } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocation, useRoute } from "wouter";
+import { toast } from "sonner";
 
 type PlayMode = "embed" | "stream" | "noCookie" | "proxy";
 type Quality = "8k" | "4k" | "1080p" | "720p" | "360p";
+type DownloadQuality = "8k" | "4k" | "1080p" | "720p" | "360p";
 
 export default function WatchPage() {
   const [, params] = useRoute("/watch/:videoId");
@@ -18,6 +20,8 @@ export default function WatchPage() {
   
   const [playMode, setPlayMode] = useState<PlayMode>("embed");
   const [quality, setQuality] = useState<Quality>("720p");
+  const [downloadQuality, setDownloadQuality] = useState<DownloadQuality>("720p");
+  const [isDownloading, setIsDownloading] = useState(false);
   const [watchStartTime] = useState(Date.now());
   
   const { user } = useAuth();
@@ -72,6 +76,24 @@ export default function WatchPage() {
         videoTitle: video.title,
         videoThumbnail: video.thumbnail,
       });
+    }
+  };
+
+  const handleDownload = async () => {
+    setIsDownloading(true);
+    try {
+      const downloadUrl = `/api/download/${videoId}?quality=${downloadQuality}`;
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = `${video?.title || "video"}-${downloadQuality}.mp4`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      toast.success("ダウンロードを開始しました");
+    } catch (error) {
+      toast.error("ダウンロードに失敗しました");
+    } finally {
+      setIsDownloading(false);
     }
   };
 
@@ -192,8 +214,35 @@ export default function WatchPage() {
                       <Share2 className="w-4 h-4 mr-2" />
                       共有
                     </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={handleDownload}
+                      disabled={isDownloading}
+                    >
+                      <Download className="w-4 h-4 mr-2" />
+                      DL
+                    </Button>
                   </div>
                 </div>
+
+                {/* Download Quality Selector */}
+                <div className="mt-4 p-4 bg-blue-50 rounded-lg">
+                  <label className="text-sm font-medium mb-2 block">DL画質</label>
+                  <Select value={downloadQuality} onValueChange={(v) => setDownloadQuality(v as DownloadQuality)}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="8k">8K</SelectItem>
+                      <SelectItem value="4k">4K</SelectItem>
+                      <SelectItem value="1080p">1080p</SelectItem>
+                      <SelectItem value="720p">720p</SelectItem>
+                      <SelectItem value="360p">360p</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
                 <div className="bg-gray-100 p-4 rounded-lg">
                   <p className="text-sm whitespace-pre-wrap">{video.description}</p>
                 </div>

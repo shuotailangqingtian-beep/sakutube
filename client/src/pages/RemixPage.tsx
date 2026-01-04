@@ -53,6 +53,30 @@ const GITHUB_REPOS = [
       "アクセス制御",
     ],
   },
+  {
+    id: "codesandbox",
+    name: "CodeSandbox",
+    url: "https://cdk9wc-3000.csb.app/login",
+    description: "クラウドベース開発環境",
+    features: [
+      "オンラインIDE",
+      "Git統合",
+      "コラボレーション",
+      "テンプレートサポート",
+    ],
+  },
+  {
+    id: "croxyproxy",
+    name: "CroxyProxy",
+    url: "https://www.croxyproxy.com/_ja/",
+    description: "無料ウェブプロキシサービス",
+    features: [
+      "ウェブサイトアクセス",
+      "プライバシー保護",
+      "高速速度",
+      "安全接続",
+    ],
+  },
 ];
 
 export default function RemixPage() {
@@ -74,13 +98,16 @@ npm run dev`;
   };
 
   const handleRemix = () => {
-    const timestamp = Date.now();
-    const randomId = Math.random().toString(36).substring(2, 9);
-    const generatedUrl = `https://${projectName}-${randomId}.manus.space`;
+    if (!projectName.trim()) {
+      toast.error("プロジェクト名を入力してください");
+      return;
+    }
+
+    const finalUrl = customUrl.trim() || `https://${projectName}-${Math.random().toString(36).substring(2, 9)}.manus.space`;
     
     toast.success("プロジェクトを複製しています...");
     setTimeout(() => {
-      setRemixedUrl(generatedUrl);
+      setRemixedUrl(finalUrl);
       toast.success("複製が完了しました!");
     }, 2000);
   };
@@ -101,25 +128,33 @@ npm run dev`;
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-pink-600 mb-4">
             <Sparkles className="w-8 h-8 text-white" />
           </div>
-          <h2 className="text-3xl font-bold mb-2">SakuTubeをRemixしよう</h2>
+          <h2 className="text-3xl font-bold mb-2">プロジェクトをRemixしよう</h2>
           <p className="text-gray-600">
-            ワンクリックでこのプロジェクトを複製して、あなた独自の動画プラットフォームを作成できます
+            ワンクリックでプロジェクトを複製して、あなた独自のプラットフォームを作成できます
           </p>
         </div>
 
         <Tabs value={selectedRepo} onValueChange={setSelectedRepo} className="mb-8">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-5 overflow-x-auto">
             <TabsTrigger value="sakutube" className="flex items-center gap-2">
               <Github className="w-4 h-4" />
-              SakuTube
+              <span className="hidden sm:inline">SakuTube</span>
             </TabsTrigger>
             <TabsTrigger value="wkt" className="flex items-center gap-2">
               <Github className="w-4 h-4" />
-              WKT
+              <span className="hidden sm:inline">WKT</span>
             </TabsTrigger>
             <TabsTrigger value="utopia-proxy" className="flex items-center gap-2">
               <Github className="w-4 h-4" />
-              Utopia Proxy
+              <span className="hidden sm:inline">Proxy</span>
+            </TabsTrigger>
+            <TabsTrigger value="codesandbox" className="flex items-center gap-2">
+              <Code className="w-4 h-4" />
+              <span className="hidden sm:inline">CSB</span>
+            </TabsTrigger>
+            <TabsTrigger value="croxyproxy" className="flex items-center gap-2">
+              <ExternalLink className="w-4 h-4" />
+              <span className="hidden sm:inline">Croxy</span>
             </TabsTrigger>
           </TabsList>
 
@@ -136,7 +171,7 @@ npm run dev`;
                 rel="noopener noreferrer"
                 className="text-sm text-blue-600 hover:underline flex items-center gap-1"
               >
-                GitHubで見る
+                {currentRepo.id === "codesandbox" || currentRepo.id === "croxyproxy" ? "アクセス" : "GitHubで見る"}
                 <ExternalLink className="w-3 h-3" />
               </a>
             </div>
@@ -292,6 +327,8 @@ npm run dev`}
             <li>• YouTube Data APIキーを取得して設定してください</li>
             <li>• データベース接続情報を環境変数に設定してください</li>
             <li>• カスタマイズ方法はREADME.mdを参照してください</li>
+            <li>• CodeSandboxで即座にオンライン開発を始められます</li>
+            <li>• CroxyProxyでプロキシ経由のアクセスをテストできます</li>
           </ul>
         </div>
       </main>

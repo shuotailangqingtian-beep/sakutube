@@ -83,3 +83,13 @@
 - [x] サーバー側のAPIキーを削除
 - [x] APIキーなしでの動作対応
 - [x] sakuwakame.onrender.com/wktの再生方法を確認して実装
+
+
+## ユーザーリクエスト（第3弾）
+- [x] 各動画にダウンロードボタンを追加
+- [x] 選択した画質でMP4形式でダウンロード機能
+- [x] Remixページ぀4エラーを修正
+- [x] RemixページにCodeSandboxプロジェクトを追加
+- [x] RemixページにCroxyProxyを追加
+- [x] Remix URL自由設定機能を実装
+- [x] ユーザーがカスタムURLを入力できるようにした
