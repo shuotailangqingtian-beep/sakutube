@@ -6,7 +6,7 @@ import { ChevronDown, ChevronUp, Heart, Share2, ThumbsUp, X } from "lucide-react
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 
-type PlayMode = "embed" | "stream" | "noCookie" | "proxy";
+type PlayMode = "embed" | "stream" | "noCookie" | "proxy" | "direct";
 type Quality = "8k" | "4k" | "1080p" | "720p" | "360p";
 
 export default function ShortsPage() {
@@ -95,6 +95,8 @@ export default function ShortsPage() {
         return `https://www.youtube.com/embed/${videoId}?autoplay=1&quality=${quality}`;
       case "proxy":
         return `/api/proxy/stream/${videoId}?quality=${quality}&autoplay=1`;
+      case "direct":
+        return `/api/stream/${videoId}?quality=${quality}&autoplay=1`;
       default:
         return `https://www.youtube.com/embed/${videoId}?autoplay=1`;
     }
@@ -141,11 +143,12 @@ export default function ShortsPage() {
           <div>
             <label className="text-white text-sm mb-2 block">再生方法</label>
             <Tabs value={playMode} onValueChange={(v) => setPlayMode(v as PlayMode)}>
-              <TabsList className="grid w-full grid-cols-4">
+              <TabsList className="grid w-full grid-cols-5">
                 <TabsTrigger value="embed">埋込</TabsTrigger>
                 <TabsTrigger value="stream">配信</TabsTrigger>
                 <TabsTrigger value="noCookie">NC</TabsTrigger>
                 <TabsTrigger value="proxy">プロキシ</TabsTrigger>
+                <TabsTrigger value="direct">Direct</TabsTrigger>
               </TabsList>
             </Tabs>
           </div>

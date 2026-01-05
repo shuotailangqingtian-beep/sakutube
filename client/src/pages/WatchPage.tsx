@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useRoute } from "wouter";
 import { toast } from "sonner";
 
-type PlayMode = "embed" | "stream" | "noCookie" | "proxy";
+type PlayMode = "embed" | "stream" | "noCookie" | "proxy" | "direct";
 type Quality = "8k" | "4k" | "1080p" | "720p" | "360p";
 type DownloadQuality = "8k" | "4k" | "1080p" | "720p" | "360p";
 
@@ -21,6 +21,7 @@ export default function WatchPage() {
   const [playMode, setPlayMode] = useState<PlayMode>("embed");
   const [quality, setQuality] = useState<Quality>("720p");
   const [downloadQuality, setDownloadQuality] = useState<DownloadQuality>("720p");
+  const [downloadFormat, setDownloadFormat] = useState<"mp4" | "mp3">("mp4");
   const [isDownloading, setIsDownloading] = useState(false);
   const [watchStartTime] = useState(Date.now());
   
@@ -82,14 +83,14 @@ export default function WatchPage() {
   const handleDownload = async () => {
     setIsDownloading(true);
     try {
-      const downloadUrl = `/api/download/${videoId}?quality=${downloadQuality}`;
+      const downloadUrl = `/api/download/${videoId}?quality=${downloadQuality}&format=${downloadFormat}`;
       const link = document.createElement("a");
       link.href = downloadUrl;
-      link.download = `${video?.title || "video"}-${downloadQuality}.mp4`;
+      link.download = `${video?.title || "video"}-${downloadQuality}.${downloadFormat}`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      toast.success("ダウンロードを開始しました");
+      toast.success(`${downloadFormat.toUpperCase()}ダウンロードを開始しました`);
     } catch (error) {
       toast.error("ダウンロードに失敗しました");
     } finally {
@@ -113,8 +114,9 @@ export default function WatchPage() {
         // In a real implementation, this would connect to a streaming server
         return `https://www.youtube.com/embed/${videoId}?quality=${quality}`;
       case "proxy":
-        // Use proxy stream URL if available
         return proxyStreamData?.streamUrl || `https://www.youtube.com/embed/${videoId}`;
+      case "direct":
+        return `/api/stream/${videoId}?quality=${quality}`;
       default:
         return `https://www.youtube.com/embed/${videoId}`;
     }
@@ -150,12 +152,21 @@ export default function WatchPage() {
           <div className="lg:col-span-2">
             <Card className="overflow-hidden mb-4">
               <div className="aspect-video bg-black">
-                <iframe
-                  src={getEmbedUrl()}
-                  className="w-full h-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
+                {playMode === "direct" ? (
+                  <video
+                    src={getEmbedUrl()}
+                    className="w-full h-full"
+                    controls
+                    autoPlay
+                  />
+                ) : (
+                  <iframe
+                    src={getEmbedUrl()}
+                    className="w-full h-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                )}
               </div>
             </Card>
 
@@ -164,11 +175,12 @@ export default function WatchPage() {
               <div className="flex-1">
                 <label className="text-sm font-medium mb-2 block">再生方法</label>
                 <Tabs value={playMode} onValueChange={(v) => setPlayMode(v as PlayMode)}>
-                  <TabsList className="grid w-full grid-cols-4">
+                  <TabsList className="grid w-full grid-cols-5">
                     <TabsTrigger value="embed">埋め込み</TabsTrigger>
                     <TabsTrigger value="stream">ストリーム</TabsTrigger>
                     <TabsTrigger value="noCookie">noCookie</TabsTrigger>
                     <TabsTrigger value="proxy">プロキシ</TabsTrigger>
+                    <TabsTrigger value="direct">Direct</TabsTrigger>
                   </TabsList>
                 </Tabs>
               </div>
@@ -226,21 +238,40 @@ export default function WatchPage() {
                   </div>
                 </div>
 
-                {/* Download Quality Selector */}
-                <div className="mt-4 p-4 bg-blue-50 rounded-lg">
-                  <label className="text-sm font-medium mb-2 block">DL画質</label>
-                  <Select value={downloadQuality} onValueChange={(v) => setDownloadQuality(v as DownloadQuality)}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="8k">8K</SelectItem>
-                      <SelectItem value="4k">4K</SelectItem>
-                      <SelectItem value="1080p">1080p</SelectItem>
-                      <SelectItem value="720p">720p</SelectItem>
-                      <SelectItem value="360p">360p</SelectItem>
-                    </SelectContent>
-                  </Select>
+                {/* Download Quality and Format Selector */}
+                <div className="mt-4 p-4 bg-blue-50 rounded-lg space-y-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-sm font-medium mb-2 block">DL画質</label>
+                      <Select value={downloadQuality} onValueChange={(v) => setDownloadQuality(v as DownloadQuality)}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="8k">8K</SelectItem>
+                          <SelectItem value="4k">4K</SelectItem>
+                          <SelectItem value="1080p">1080p</SelectItem>
+                          <SelectItem value="720p">720p</SelectItem>
+                          <SelectItem value="360p">360p</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium mb-2 block">DL形式</label>
+                      <Select value={downloadFormat} onValueChange={(v) => setDownloadFormat(v as "mp4" | "mp3")}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="mp4">MP4</SelectItem>
+                          <SelectItem value="mp3">MP3</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <p className="text-xs text-gray-600 bg-white p-2 rounded border border-gray-200">
+                    ⚠️ 著作権法に基づいて、個人利用のみです。
+                  </p>
                 </div>
 
                 <div className="bg-gray-100 p-4 rounded-lg">

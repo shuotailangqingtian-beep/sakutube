@@ -51,9 +51,7 @@ function Router() {
       <Route path="/history">
         <ProtectedRoute component={HistoryPage} path="/history" />
       </Route>
-      <Route path="/remix">
-        <ProtectedRoute component={RemixPage} path="/remix" />
-      </Route>
+      <Route path="/remix" component={RemixPage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
