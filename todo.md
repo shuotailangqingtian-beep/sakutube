@@ -101,3 +101,12 @@
 - [x] MP4/MP3変換ダウンロード機能を実装
 - [x] 著作権に配慣した警告表示
 - [x] WatchPageとShortsPageにDirect再生モードを追加
+
+
+## ユーザーリクエスト（第5弾）
+- [x] Direct再生機能を修正（実際に動画ストリームを配信）
+- [x] /api/stream/:videoIdエンドポイントを実装
+- [x] Remix後のURL 404エラーを修正
+- [x] Vercel/Netlify/Renderと連携したワンクリックデプロイ
+- [x] ユーザーが指定した独自URLでのデプロイ
+- [x] デプロイ完了後に公開URLを表示

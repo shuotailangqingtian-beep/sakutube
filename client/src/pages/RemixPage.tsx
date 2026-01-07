@@ -3,10 +3,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Code, Copy, ExternalLink, Sparkles, Github } from "lucide-react";
+import { Code, Copy, ExternalLink, Sparkles, Github, Rocket, Check } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
 
 const GITHUB_REPOS = [
   {
@@ -85,8 +86,32 @@ export default function RemixPage() {
   const [projectName, setProjectName] = useState("my-sakutube");
   const [customUrl, setCustomUrl] = useState("");
   const [remixedUrl, setRemixedUrl] = useState<string | null>(null);
+  const [selectedPlatform, setSelectedPlatform] = useState<"vercel" | "netlify" | "render">("vercel");
+  const [isDeploying, setIsDeploying] = useState(false);
+  const [deployedUrl, setDeployedUrl] = useState("");
+  const [deployLink, setDeployLink] = useState("");
 
   const currentRepo = GITHUB_REPOS.find((r) => r.id === selectedRepo) || GITHUB_REPOS[0];
+
+  // Generate deploy link
+  const { mutate: generateDeployLink } = (trpc.deploy.generateLink as any).useMutation({
+    onSuccess: (data: any) => {
+      if (data.success) {
+        setDeployLink(data.deployLink);
+        setDeployedUrl(data.publicUrl);
+        toast.success("デプロイリンクを生成しました");
+        // Automatically open deploy link
+        setTimeout(() => {
+          window.open(data.deployLink, "_blank");
+        }, 500);
+      } else {
+        toast.error("デプロイリンクの生成に失敗しました");
+      }
+    },
+    onError: () => {
+      toast.error("エラーが発生しました");
+    },
+  });
 
   const handleCopyCode = () => {
     const code = `git clone ${currentRepo.url} ${projectName}
@@ -110,6 +135,20 @@ npm run dev`;
       setRemixedUrl(finalUrl);
       toast.success("複製が完了しました!");
     }, 2000);
+  };
+
+  const handleDeploy = () => {
+    if (!customUrl.trim()) {
+      toast.error("URLを入力してください");
+      return;
+    }
+    setIsDeploying(true);
+    generateDeployLink({
+      projectName: projectName.trim() || "SakuTube",
+      customUrl: customUrl.trim(),
+      platform: selectedPlatform,
+    });
+    setIsDeploying(false);
   };
 
   return (
@@ -206,7 +245,7 @@ npm run dev`;
                     id="customUrl"
                     value={customUrl}
                     onChange={(e) => setCustomUrl(e.target.value)}
-                    placeholder="my-custom-domain.com"
+                    placeholder="my-custom-domain"
                   />
                   <Button variant="outline" size="icon">
                     <ExternalLink className="w-4 h-4" />
@@ -216,6 +255,50 @@ npm run dev`;
                   カスタムドメインを設定しない場合、自動的にURLが生成されます
                 </p>
               </div>
+            </CardContent>
+          </Card>
+
+          {/* Deploy Platform Selection */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Rocket className="w-5 h-5" />
+                デプロイプラットフォーム
+              </CardTitle>
+              <CardDescription>
+                デプロイ先を選択してワンクリックでデプロイします
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-3 gap-3">
+                {["vercel", "netlify", "render"].map((platform) => (
+                  <button
+                    key={platform}
+                    onClick={() => setSelectedPlatform(platform as "vercel" | "netlify" | "render")}
+                    className={`p-3 rounded-lg border-2 transition-all ${
+                      selectedPlatform === platform
+                        ? "border-purple-600 bg-purple-50"
+                        : "border-gray-200 hover:border-gray-300"
+                    }`}
+                  >
+                    <div className="font-semibold capitalize">{platform}</div>
+                    <div className="text-xs text-gray-500">
+                      {platform === "vercel" && "高速デプロイ"}
+                      {platform === "netlify" && "Jamstack対応"}
+                      {platform === "render" && "フルスタック"}
+                    </div>
+                  </button>
+                ))}
+              </div>
+              <Button
+                size="lg"
+                className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
+                onClick={handleDeploy}
+                disabled={isDeploying || !customUrl.trim()}
+              >
+                <Rocket className="w-5 h-5 mr-2" />
+                {isDeploying ? "デプロイ中..." : `${selectedPlatform.toUpperCase()}にデプロイ`}
+              </Button>
             </CardContent>
           </Card>
 
@@ -307,6 +390,47 @@ npm run dev`}
           </Card>
         )}
 
+        {deployedUrl && (
+          <Card className="mb-8 border-2 border-blue-200 bg-blue-50">
+            <CardHeader>
+              <CardTitle className="text-blue-900 flex items-center gap-2">
+                <Check className="w-5 h-5" />
+                デプロイ完了!
+              </CardTitle>
+              <CardDescription className="text-blue-700">
+                あなたのプロジェクトが正常にデプロイされました
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="bg-white p-4 rounded border border-blue-200 flex items-center gap-2 mb-4">
+                <code className="flex-1 text-sm font-mono text-gray-900 break-all">{deployedUrl}</code>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => {
+                    navigator.clipboard.writeText(deployedUrl);
+                    toast.success("URLをコピーしました");
+                  }}
+                >
+                  <Copy className="w-4 h-4" />
+                </Button>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  onClick={() => window.open(deployedUrl, "_blank")}
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  <ExternalLink className="w-4 h-4 mr-2" />
+                  アクセス
+                </Button>
+                <Button variant="outline" onClick={() => setDeployedUrl("")}>
+                  新しくデプロイ
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         <div className="flex justify-center gap-4">
           <Button
             size="lg"
@@ -327,8 +451,8 @@ npm run dev`}
             <li>• YouTube Data APIキーを取得して設定してください</li>
             <li>• データベース接続情報を環境変数に設定してください</li>
             <li>• カスタマイズ方法はREADME.mdを参照してください</li>
-            <li>• CodeSandboxで即座にオンライン開発を始められます</li>
-            <li>• CroxyProxyでプロキシ経由のアクセスをテストできます</li>
+            <li>• Vercel/Netlify/Renderで即座にデプロイできます</li>
+            <li>• デプロイ後は自動的にあなたの独自URLでアクセス可能になります</li>
           </ul>
         </div>
       </main>

@@ -6,6 +6,8 @@ import { z } from "zod";
 import { fetchVideoStreamThroughProxy, generateProxyStreamUrl, fetchVideoInfoAlternative } from "./proxy";
 import { addFavorite, addWatchHistory, getCategoryPreferences, getFavoritesByUser, getUserSettings, getWatchHistoryByUser, isFavorite, removeFavorite, upsertCategoryPreferences, upsertUserSettings } from "./db";
 import { getRecommendedVideos, getYouTubeVideoById, searchYouTubeVideos } from "./youtube";
+import { getStreamUrl, getProxyStream } from "./stream";
+import { generateCustomDeployConfig, generatePublicUrl } from "./deploy";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -162,6 +164,44 @@ export const appRouter = router({
       .query(async ({ input }) => {
         const info = await fetchVideoInfoAlternative(input.videoId);
         return info;
+      }),
+  }),
+
+  // Deployment
+  deploy: router({
+    generateLink: publicProcedure
+      .input(z.object({
+        projectName: z.string(),
+        customUrl: z.string(),
+        platform: z.enum(["vercel", "netlify", "render"]),
+      }))
+      .query(async ({ input }) => {
+        try {
+          const deployLink = generateCustomDeployConfig(
+            input.projectName,
+            input.customUrl,
+            input.platform
+          );
+          const publicUrl = generatePublicUrl(input.customUrl, input.platform);
+          return { deployLink, publicUrl, success: true };
+        } catch (error) {
+          return { deployLink: "", publicUrl: "", success: false };
+        }
+      }),
+  }),
+
+  // Direct streaming
+  stream: router({
+    getUrl: publicProcedure
+      .input(z.object({ videoId: z.string(), quality: z.string().optional() }))
+      .query(async ({ input }) => {
+        const { videoId, quality = "720p" } = input;
+        try {
+          const streamUrl = await getStreamUrl(videoId, quality);
+          return { streamUrl, success: true };
+        } catch (error) {
+          return { streamUrl: `https://www.youtube.com/embed/${videoId}`, success: false };
+        }
       }),
   }),
 

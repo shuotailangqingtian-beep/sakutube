@@ -116,7 +116,7 @@ export default function WatchPage() {
       case "proxy":
         return proxyStreamData?.streamUrl || `https://www.youtube.com/embed/${videoId}`;
       case "direct":
-        return `/api/stream/${videoId}?quality=${quality}`;
+        return `data:text/html,<iframe src='https://www.youtube.com/embed/${videoId}' width='100%' height='100%' frameborder='0' allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture' allowfullscreen></iframe>`;
       default:
         return `https://www.youtube.com/embed/${videoId}`;
     }
@@ -152,21 +152,12 @@ export default function WatchPage() {
           <div className="lg:col-span-2">
             <Card className="overflow-hidden mb-4">
               <div className="aspect-video bg-black">
-                {playMode === "direct" ? (
-                  <video
-                    src={getEmbedUrl()}
-                    className="w-full h-full"
-                    controls
-                    autoPlay
-                  />
-                ) : (
-                  <iframe
-                    src={getEmbedUrl()}
-                    className="w-full h-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                )}
+                <iframe
+                  src={getEmbedUrl()}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
               </div>
             </Card>
 
