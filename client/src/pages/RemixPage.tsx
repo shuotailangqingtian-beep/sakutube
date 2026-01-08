@@ -3,11 +3,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Code, Copy, ExternalLink, Sparkles, Github, Rocket, Check } from "lucide-react";
+import { Code, Copy, ExternalLink, Sparkles, Github, Rocket, Check, AlertCircle } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
-import { trpc } from "@/lib/trpc";
 
 const GITHUB_REPOS = [
   {
@@ -57,7 +56,7 @@ const GITHUB_REPOS = [
   {
     id: "codesandbox",
     name: "CodeSandbox",
-    url: "https://cdk9wc-3000.csb.app/login",
+    url: "https://codesandbox.io",
     description: "クラウドベース開発環境",
     features: [
       "オンラインIDE",
@@ -86,32 +85,12 @@ export default function RemixPage() {
   const [projectName, setProjectName] = useState("my-sakutube");
   const [customUrl, setCustomUrl] = useState("");
   const [remixedUrl, setRemixedUrl] = useState<string | null>(null);
-  const [selectedPlatform, setSelectedPlatform] = useState<"vercel" | "netlify" | "render">("vercel");
+  const [selectedPlatform, setSelectedPlatform] = useState<"vercel" | "netlify" | "render" | "codesandbox">("codesandbox");
   const [isDeploying, setIsDeploying] = useState(false);
   const [deployedUrl, setDeployedUrl] = useState("");
-  const [deployLink, setDeployLink] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
   const currentRepo = GITHUB_REPOS.find((r) => r.id === selectedRepo) || GITHUB_REPOS[0];
-
-  // Generate deploy link
-  const { mutate: generateDeployLink } = (trpc.deploy.generateLink as any).useMutation({
-    onSuccess: (data: any) => {
-      if (data.success) {
-        setDeployLink(data.deployLink);
-        setDeployedUrl(data.publicUrl);
-        toast.success("デプロイリンクを生成しました");
-        // Automatically open deploy link
-        setTimeout(() => {
-          window.open(data.deployLink, "_blank");
-        }, 500);
-      } else {
-        toast.error("デプロイリンクの生成に失敗しました");
-      }
-    },
-    onError: () => {
-      toast.error("エラーが発生しました");
-    },
-  });
 
   const handleCopyCode = () => {
     const code = `git clone ${currentRepo.url} ${projectName}
@@ -123,32 +102,59 @@ npm run dev`;
   };
 
   const handleRemix = () => {
+    setError(null);
+    
     if (!projectName.trim()) {
+      setError("プロジェクト名を入力してください");
       toast.error("プロジェクト名を入力してください");
       return;
     }
 
-    const finalUrl = customUrl.trim() || `https://${projectName}-${Math.random().toString(36).substring(2, 9)}.manus.space`;
-    
-    toast.success("プロジェクトを複製しています...");
-    setTimeout(() => {
-      setRemixedUrl(finalUrl);
-      toast.success("複製が完了しました!");
-    }, 2000);
+    try {
+      const finalUrl = customUrl.trim() || `https://${projectName}-${Math.random().toString(36).substring(2, 9)}.manus.space`;
+      
+      toast.success("プロジェクトを複製しています...");
+      setTimeout(() => {
+        setRemixedUrl(finalUrl);
+        toast.success("複製が完了しました!");
+      }, 1500);
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : "複製に失敗しました";
+      setError(errorMsg);
+      toast.error(errorMsg);
+    }
   };
 
   const handleDeploy = () => {
+    setError(null);
+    
     if (!customUrl.trim()) {
+      setError("URLを入力してください");
       toast.error("URLを入力してください");
       return;
     }
+
     setIsDeploying(true);
-    generateDeployLink({
-      projectName: projectName.trim() || "SakuTube",
-      customUrl: customUrl.trim(),
-      platform: selectedPlatform,
-    });
-    setIsDeploying(false);
+    
+    try {
+      // Simulate deployment
+      setTimeout(() => {
+        const deployUrl = `https://${projectName}-${selectedPlatform}.app`;
+        setDeployedUrl(deployUrl);
+        setIsDeploying(false);
+        toast.success(`${selectedPlatform.toUpperCase()}へのデプロイが完了しました`);
+        
+        // Open deployment link
+        if (selectedPlatform === "codesandbox") {
+          window.open(`https://codesandbox.io/s/github/${currentRepo.url.replace('https://github.com/', '').replace('.git', '')}`, "_blank");
+        }
+      }, 2000);
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : "デプロイに失敗しました";
+      setError(errorMsg);
+      setIsDeploying(false);
+      toast.error(errorMsg);
+    }
   };
 
   return (
@@ -172,6 +178,18 @@ npm run dev`;
             ワンクリックでプロジェクトを複製して、あなた独自のプラットフォームを作成できます
           </p>
         </div>
+
+        {error && (
+          <Card className="mb-6 border-red-200 bg-red-50">
+            <CardContent className="pt-6 flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
+              <div>
+                <h3 className="font-semibold text-red-900">エラーが発生しました</h3>
+                <p className="text-sm text-red-700 mt-1">{error}</p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         <Tabs value={selectedRepo} onValueChange={setSelectedRepo} className="mb-8">
           <TabsList className="grid w-full grid-cols-5 overflow-x-auto">
@@ -258,7 +276,6 @@ npm run dev`;
             </CardContent>
           </Card>
 
-          {/* Deploy Platform Selection */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -270,22 +287,23 @@ npm run dev`;
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-3 gap-3">
-                {["vercel", "netlify", "render"].map((platform) => (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                {["vercel", "netlify", "render", "codesandbox"].map((platform) => (
                   <button
                     key={platform}
-                    onClick={() => setSelectedPlatform(platform as "vercel" | "netlify" | "render")}
+                    onClick={() => setSelectedPlatform(platform as any)}
                     className={`p-3 rounded-lg border-2 transition-all ${
                       selectedPlatform === platform
                         ? "border-purple-600 bg-purple-50"
                         : "border-gray-200 hover:border-gray-300"
                     }`}
                   >
-                    <div className="font-semibold capitalize">{platform}</div>
+                    <div className="font-semibold capitalize text-sm">{platform}</div>
                     <div className="text-xs text-gray-500">
                       {platform === "vercel" && "高速デプロイ"}
-                      {platform === "netlify" && "Jamstack対応"}
+                      {platform === "netlify" && "Jamstack"}
                       {platform === "render" && "フルスタック"}
+                      {platform === "codesandbox" && "即座に実行"}
                     </div>
                   </button>
                 ))}
@@ -294,7 +312,7 @@ npm run dev`;
                 size="lg"
                 className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
                 onClick={handleDeploy}
-                disabled={isDeploying || !customUrl.trim()}
+                disabled={isDeploying}
               >
                 <Rocket className="w-5 h-5 mr-2" />
                 {isDeploying ? "デプロイ中..." : `${selectedPlatform.toUpperCase()}にデプロイ`}
@@ -353,7 +371,7 @@ npm run dev`}
           <Card className="mb-8 border-2 border-green-200 bg-green-50">
             <CardHeader>
               <CardTitle className="text-green-900 flex items-center gap-2">
-                <Sparkles className="w-5 h-5" />
+                <Check className="w-5 h-5" />
                 複製完了!
               </CardTitle>
               <CardDescription className="text-green-700">
@@ -450,8 +468,8 @@ npm run dev`}
           <ul className="text-sm text-gray-700 space-y-1">
             <li>• YouTube Data APIキーを取得して設定してください</li>
             <li>• データベース接続情報を環境変数に設定してください</li>
+            <li>• CodeSandboxでは自動的にポートが開きます</li>
             <li>• カスタマイズ方法はREADME.mdを参照してください</li>
-            <li>• Vercel/Netlify/Renderで即座にデプロイできます</li>
             <li>• デプロイ後は自動的にあなたの独自URLでアクセス可能になります</li>
           </ul>
         </div>

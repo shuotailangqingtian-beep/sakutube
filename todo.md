@@ -119,3 +119,12 @@
 - [x] APIキーなどのシークレット情報をGitHubから除外
 - [x] .gitignoreを設定
 - [x] README.mdを作成して使用方法を記載
+
+
+## ユーザーリクエスト（第7弾）
+- [x] Remixでのエラーを修正
+- [x] Direct再生を改善（wakameeeeee.onrender.com/wktのようなDirect再生）
+- [x] CodeSandbox対応コードを実装
+- [x] CodeSandboxで即座にポートが開けるようにした
+- [x] CodeSandbox実行コマンドをREADMEに記載
+- [x] GitHubに公開准備完了

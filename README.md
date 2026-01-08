@@ -43,7 +43,38 @@
 - Vercel/Netlify/Renderへの自動デプロイ
 - カスタムURLでの公開
 
-## 🚀 セットアップ
+## 🚀 クイックスタート
+
+### CodeSandboxで即座に実行（推奨）
+
+```
+https://codesandbox.io/s/github/sakutube/sakutube
+```
+
+上記リンクをクリックすると、CodeSandboxで自動的にプロジェクトが起動します。
+
+**CodeSandboxでの実行コマンド:**
+
+```bash
+# 開発サーバーを起動
+pnpm dev
+
+# テストを実行
+pnpm test
+
+# ビルド
+pnpm build
+```
+
+詳細は[CodeSandboxセットアップガイド](./CODESANDBOX_SETUP.md)を参照してください。
+
+## GitHubで公開中
+
+このプロジェクトはGitHubで公開されています。
+
+**GitHubリポジトリ**: [sakutube/sakutube](https://github.com/sakutube/sakutube)
+
+## セットアップ方法
 
 ### 必要な環境
 - Node.js 18以上
