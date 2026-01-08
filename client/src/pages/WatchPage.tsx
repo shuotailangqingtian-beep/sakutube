@@ -116,7 +116,7 @@ export default function WatchPage() {
       case "proxy":
         return proxyStreamData?.streamUrl || `https://www.youtube.com/embed/${videoId}`;
       case "direct":
-        return `data:text/html,<iframe src='https://www.youtube.com/embed/${videoId}' width='100%' height='100%' frameborder='0' allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture' allowfullscreen></iframe>`;
+        return `https://www.youtube.com/embed/${videoId}?autoplay=1&quality=${quality}`;
       default:
         return `https://www.youtube.com/embed/${videoId}`;
     }
